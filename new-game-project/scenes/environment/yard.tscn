@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/yard.gd" id="1_yard"]
+[ext_resource type="PackedScene" path="res://scenes/environment/house.tscn" id="2_house"]
+
+[node name="Yard" type="StaticBody3D"]
+script = ExtResource("1_yard")
+
+[node name="House" parent="." instance=ExtResource("2_house")]
+position = Vector3(0, 0, -14)

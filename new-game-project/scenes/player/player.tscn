@@ -1,0 +1,322 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_controller"]
+[ext_resource type="Script" path="res://ui/mobile_controls.gd" id="2_touch"]
+
+[ext_resource type="Script" path="res://scripts/player/player_progression.gd" id="3_progress"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Material_rind"]
+cull_mode = 1
+shading_mode = 0
+albedo_color = Color(0.61, 0.34, 0.03, 1)
+grow = true
+grow_amount = 0.012
+
+[sub_resource type="StandardMaterial3D" id="Material_lemon"]
+next_pass = SubResource("Material_rind")
+albedo_color = Color(1, 0.84, 0.035, 1)
+roughness = 0.83
+
+[sub_resource type="StyleBoxFlat" id="Style_count"]
+content_margin_left = 24.0
+content_margin_top = 9.0
+content_margin_right = 24.0
+content_margin_bottom = 9.0
+bg_color = Color(0.035, 0.18, 0.18, 0.92)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="XP_track"]
+bg_color = Color(0.015, 0.085, 0.09, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="XP_fill"]
+bg_color = Color(1, 0.85, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Level_notice"]
+content_margin_left = 22.0
+content_margin_right = 22.0
+bg_color = Color(1, 0.85, 0.15, 0.98)
+corner_radius_top_left = 26
+corner_radius_top_right = 26
+corner_radius_bottom_right = 26
+corner_radius_bottom_left = 26
+
+[sub_resource type="StyleBoxFlat" id="Style_interact"]
+bg_color = Color(1, 0.85, 0.15, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.97, 0.73, 1)
+corner_radius_top_left = 44
+corner_radius_top_right = 44
+corner_radius_bottom_right = 44
+corner_radius_bottom_left = 44
+shadow_color = Color(0.08, 0.17, 0.1, 0.38)
+shadow_size = 2
+shadow_offset = Vector2(0, 4)
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_controller")
+
+[node name="Progression" type="Node" parent="."]
+script = ExtResource("3_progress")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 1.6, 0)
+current = true
+fov = 75.0
+far = 300.0
+
+[node name="Aim" type="RayCast3D" parent="Camera3D"]
+enabled = false
+target_position = Vector3(0, 0, -5.5)
+collide_with_areas = true
+
+[node name="HeldLemon" type="MeshInstance3D" parent="Camera3D"]
+visible = false
+position = Vector3(0.076, -0.129, -0.235)
+rotation_degrees = Vector3(-8, -15, -62)
+scale = Vector3(0.12, 0.12, 0.12)
+material_override = SubResource("Material_lemon")
+cast_shadow = 0
+
+[node name="Leaf" type="MeshInstance3D" parent="Camera3D/HeldLemon"]
+rotation_degrees = Vector3(0, 125, 0)
+cast_shadow = 0
+
+[node name="HeldDrink" type="MeshInstance3D" parent="Camera3D"]
+visible = false
+position = Vector3(0.14, -0.196, -0.253)
+rotation_degrees = Vector3(3, -15, -6)
+scale = Vector3(0.35, 0.35, 0.35)
+cast_shadow = 0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="MobileControls" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_touch")
+
+[node name="Counter" type="PanelContainer" parent="HUD/MobileControls"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 32.0
+offset_right = 230.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_count")
+
+[node name="Row" type="HBoxContainer" parent="HUD/MobileControls/Counter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="HUD/MobileControls/Counter/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.21, 1)
+theme_override_font_sizes/font_size = 24
+text = "LEMONS"
+
+[node name="Count" type="Label" parent="HUD/MobileControls/Counter/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 31
+text = "0"
+horizontal_alignment = 1
+
+[node name="Experience" type="PanelContainer" parent="HUD/MobileControls"]
+layout_mode = 0
+offset_left = 44.0
+offset_top = 106.0
+offset_right = 304.0
+offset_bottom = 180.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_count")
+
+[node name="Rows" type="VBoxContainer" parent="HUD/MobileControls/Experience"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Stats" type="HBoxContainer" parent="HUD/MobileControls/Experience/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Level" type="Label" parent="HUD/MobileControls/Experience/Rows/Stats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.21, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="XP" type="Label" parent="HUD/MobileControls/Experience/Rows/Stats"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 2
+
+[node name="Progress" type="ProgressBar" parent="HUD/MobileControls/Experience/Rows"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("XP_track")
+theme_override_styles/fill = SubResource("XP_fill")
+show_percentage = false
+
+[node name="LevelUp" type="Label" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -131.0
+offset_top = -166.0
+offset_right = 131.0
+offset_bottom = -114.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/normal = SubResource("Level_notice")
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Sales" type="PanelContainer" parent="HUD/MobileControls"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 32.0
+offset_right = -44.0
+offset_bottom = 122.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_count")
+
+[node name="Rows" type="VBoxContainer" parent="HUD/MobileControls/Sales"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Money" type="Label" parent="HUD/MobileControls/Sales/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.21, 1)
+theme_override_font_sizes/font_size = 28
+text = "0 COINS"
+horizontal_alignment = 1
+
+[node name="Stock" type="Label" parent="HUD/MobileControls/Sales/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "For sale  0     Sold  0"
+horizontal_alignment = 1
+
+[node name="Message" type="Label" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -178.0
+offset_top = -103.0
+offset_right = 178.0
+offset_bottom = -45.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/normal = SubResource("Style_count")
+theme_override_colors/font_color = Color(1, 0.94, 0.54, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Receipt" type="Timer" parent="HUD/MobileControls"]
+wait_time = 1.8
+one_shot = true
+
+[node name="Interact" type="Label" parent="HUD/MobileControls"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -272.0
+offset_top = -192.0
+offset_right = -52.0
+offset_bottom = -104.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("Style_interact")
+text = "INTERACT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TableInfo" type="PanelContainer" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -295.0
+offset_top = 32.0
+offset_right = 295.0
+offset_bottom = 146.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_count")
+
+[node name="Rows" type="VBoxContainer" parent="HUD/MobileControls/TableInfo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Totals" type="Label" parent="HUD/MobileControls/TableInfo/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.21, 1)
+theme_override_font_sizes/font_size = 26
+text = "Whole  0     Unsqueezed  0     Squeezed  0"
+horizontal_alignment = 1
+
+[node name="Jar" type="Label" parent="HUD/MobileControls/TableInfo/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.97, 0.74, 1)
+theme_override_font_sizes/font_size = 23
+text = "Juice jar empty"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="HUD/MobileControls/TableInfo/Rows"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Aim at the table to place a lemon"
+horizontal_alignment = 1

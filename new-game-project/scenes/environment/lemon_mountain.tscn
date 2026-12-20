@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/lemon_mountain.gd" id="1_pile"]
+[ext_resource type="PackedScene" path="res://scenes/environment/contact_shadow.tscn" id="2_shadow"]
+
+[sub_resource type="CylinderShape3D" id="Cylinder_pile"]
+radius = 2.87
+height = 1.6
+
+[sub_resource type="ConvexPolygonShape3D" id="Shape_lemon_target"]
+points = PackedVector3Array(3.04, 0.08, 0, 2.633, 0.08, 1.52, 1.52, 0.08, 2.633, 0, 0.08, 3.04, -1.52, 0.08, 2.633, -2.633, 0.08, 1.52, -3.04, 0.08, 0, -2.633, 0.08, -1.52, -1.52, 0.08, -2.633, 0, 0.08, -3.04, 1.52, 0.08, -2.633, 2.633, 0.08, -1.52, 0.31, 4.08, 0, 0, 4.08, 0.31, -0.31, 4.08, 0, 0, 4.08, -0.31)
+
+[node name="LemonMountain" type="StaticBody3D"]
+script = ExtResource("1_pile")
+
+[node name="PileCollision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Cylinder_pile")
+
+[node name="Shadow" parent="." instance=ExtResource("2_shadow")]
+position = Vector3(0.1, 0.012, 0.15)
+scale = Vector3(7.25, 1, 7.25)
+
+[node name="CollectionTarget" type="Area3D" parent="."]
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="CollectionTarget"]
+shape = SubResource("Shape_lemon_target")

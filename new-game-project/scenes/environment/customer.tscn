@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/customer.gd" id="1_customer"]
+[ext_resource type="PackedScene" path="res://scenes/environment/contact_shadow.tscn" id="2_shadow"]
+
+[node name="Customer" type="Node3D"]
+visible = false
+script = ExtResource("1_customer")
+
+[node name="Shadow" parent="." instance=ExtResource("2_shadow")]
+position = Vector3(0.04, 0.01, 0.02)
+scale = Vector3(1.22, 1, 0.83)
+
+[node name="Body" type="Node3D" parent="."]
+scale = Vector3(1.07, 1.07, 1.07)
+
+[node name="Outfit" type="MeshInstance3D" parent="Body"]
+cast_shadow = 0
+
+[node name="LeftLeg" type="Node3D" parent="Body"]
+position = Vector3(0.121, 0.678, 0)
+
+[node name="RightLeg" type="Node3D" parent="Body"]
+position = Vector3(-0.121, 0.678, 0)
+
+[node name="LeftArm" type="Node3D" parent="Body"]
+position = Vector3(0.283, 1.137, 0)
+rotation_degrees = Vector3(0, 0, 6)
+
+[node name="RightArm" type="Node3D" parent="Body"]
+position = Vector3(-0.283, 1.137, 0)
+rotation_degrees = Vector3(0, 0, -6)
+
+[node name="Drink" type="MeshInstance3D" parent="Body/RightArm"]
+visible = false
+position = Vector3(-0.006, -0.41, 0.14)
+rotation_degrees = Vector3(72, 0, 0)
+scale = Vector3(0.84, 0.84, 0.84)
+cast_shadow = 0
