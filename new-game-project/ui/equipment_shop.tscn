@@ -1,0 +1,193 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/equipment_shop.gd" id="1_shop"]
+[ext_resource type="Script" path="res://ui/equipment_icon.gd" id="2_icon"]
+
+[sub_resource type="StyleBoxFlat" id="Shop"]
+bg_color = Color(0.028, 0.154, 0.16, 0.995)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_left = 30
+corner_radius_bottom_right = 30
+content_margin_left = 25.0
+content_margin_right = 25.0
+content_margin_top = 18.0
+content_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxFlat" id="Detail"]
+bg_color = Color(0.97, 0.953, 0.835, 1)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_left = 22
+corner_radius_bottom_right = 22
+content_margin_left = 15.0
+content_margin_right = 15.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="Balance"]
+bg_color = Color(0.08, 0.31, 0.285, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_left = 25
+corner_radius_bottom_right = 25
+content_margin_left = 22.0
+content_margin_right = 22.0
+content_margin_top = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Button"]
+bg_color = Color(1, 0.85, 0.15, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[sub_resource type="StyleBoxFlat" id="Inactive"]
+bg_color = Color(0.80, 0.835, 0.75, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+
+[node name="Shop" type="PanelContainer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -554.0
+offset_top = -322.0
+offset_right = 554.0
+offset_bottom = 218.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Shop")
+script = ExtResource("1_shop")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 15
+
+[node name="Header" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(1, 0.89, 0.3, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "Equipment shop"
+size_flags_horizontal = 3
+
+[node name="Wallet" type="Label" parent="Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.91, 0.36, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_styles/normal = SubResource("Balance")
+
+[node name="Close" type="Label" parent="Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(136, 54)
+theme_override_styles/normal = SubResource("Button")
+text = "CLOSE"
+
+[node name="Body" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Grid" type="GridContainer" parent="Rows/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="Detail" type="PanelContainer" parent="Rows/Body"]
+layout_mode = 2
+custom_minimum_size = Vector2(357, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Detail")
+
+[node name="Info" type="VBoxContainer" parent="Rows/Body/Detail"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Icon" type="Control" parent="Rows/Body/Detail/Info"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 110)
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("2_icon")
+
+[node name="Name" type="Label" parent="Rows/Body/Detail/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.04, 0.19, 0.17, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Rows/Body/Detail/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.12, 0.29, 0.275, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(0, 57)
+autowrap_mode = 2
+
+[node name="Feedback" type="Label" parent="Rows/Body/Detail/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.04, 0.26, 0.19, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(0, 54)
+autowrap_mode = 2
+
+[node name="Buy" type="Label" parent="Rows/Body/Detail/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.035, 0.185, 0.17, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(0, 57)
+theme_override_styles/normal = SubResource("Inactive")
+
+[node name="Footer" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Disclaimer" type="Label" parent="Rows/Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.82, 0.94, 0.9, 1)
+horizontal_alignment = 0
+vertical_alignment = 1
+text = "Prototype prices and milestones."
+size_flags_horizontal = 3
+
+[node name="Keys" type="Label" parent="Rows/Footer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1, 0.90, 0.41, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+text = "Arrows to browse    Enter to buy"

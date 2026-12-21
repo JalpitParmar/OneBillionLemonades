@@ -1,8 +1,13 @@
 extends Control
 
+signal aux_requested
+signal drop_requested
+signal jump_requested
+signal interaction_canceled
 signal interact_requested
 signal look_requested(delta_angles: Vector2)
 
+const Unlocks := preload("res://ui/unlocks.gd")
 const PlayerProgression := preload("res://scripts/player/player_progression.gd")
 const PreparationTable := preload("res://scripts/environment/preparation_table.gd")
 const DEAD_ZONE := 0.12
@@ -11,10 +16,13 @@ const SWIPE_RADIANS := PI
 var movement := Vector2.ZERO
 var _action := ""
 var _last_counts := Vector4i.ZERO
+var _last_board := Vector2i.ZERO
 var _last_stock := Vector4i.ZERO
 var _last_carrying := false
+var _last_table: PreparationTable
+var _jar_capacity := 0
+var _storage := Vector3i(-1, -1, -1)
 var _carrying_drink := false
-var _last_loaded := false
 var _in_reach := false
 var _interact_index := -1
 var _stick_index := -1
@@ -24,6 +32,7 @@ var _center := Vector2.ZERO
 var _knob := Vector2.ZERO
 
 
+@onready var unlocks: Unlocks = $Unlocks
 @onready var _level: Label = $Experience/Rows/Stats/Level
 @onready var _xp: Label = $Experience/Rows/Stats/XP
 @onready var _bar: ProgressBar = $Experience/Rows/Progress
@@ -41,15 +50,42 @@ var _knob := Vector2.ZERO
 
 
 func _ready() -> void:
-	set_action("INTERACT")
+	_interact.hide()
+	$Jump.text = "JUMP" if OS.has_feature("mobile") else "[Space] Jump"
 	_receipt.timeout.connect(_show_delivery_hint)
 	_receipt.timeout.connect(_level_up.hide)
 	resized.connect(_layout)
 	_layout()
 
 
-func set_lemon_count(value: int) -> void:
-	_count.text = str(value)
+func interacting() -> bool:
+	return _interact_index >= 0
+
+
+func pack_hint(active: bool) -> void:
+	$PackHint.visible = active
+
+
+func package_controls(active: bool, placing: bool, can_open: bool) -> void:
+	$Switch.visible = active
+	$Switch.text = ("" if OS.has_feature("mobile") else "[Q] ") + ("Cancel" if placing else "Drop")
+	$Aux.visible = can_open
+	$Aux.text = ("" if OS.has_feature("mobile") else "[R] ") + ("Rotate" if placing else "Open")
+
+
+func show_carrier(label: String, value: int, capacity: int) -> void:
+	$Counter.visible = not label.is_empty()
+	$Switch.visible = $Counter.visible
+	if $Counter.visible:
+		$Counter/Row/Title.text = label
+		_count.text = "%d / %d" % [value, capacity]
+		$Switch.text = "DROP" if OS.has_feature("mobile") else "[Q]  DROP"
+
+
+func feedback(message: String) -> void:
+	_message.text = message
+	_message.show()
+	_receipt.start()
 
 
 func update_progress(progress: PlayerProgression) -> void:
@@ -60,12 +96,16 @@ func update_progress(progress: PlayerProgression) -> void:
 
 
 func show_level_up(previous_level: int, new_level: int) -> void:
-	_level_up.text = "LEVEL UP!    %d → %d" % [previous_level, new_level]
+	_level_up.text = "LEVEL UP!  %d to %d" % [previous_level, new_level]
 	_level_up.show()
 
 
-func update_sales(available: int, sold: int, balance: int, payment: int, earned_xp := 0) -> void:
+func set_balance(balance: int) -> void:
 	_money.text = "%d COINS" % balance if balance != 1 else "1 COIN"
+
+
+func update_sales(available: int, sold: int, balance: int, payment: int, earned_xp := 0) -> void:
+	set_balance(balance)
 	_stock.text = "For sale  %d     Sold  %d" % [available, sold]
 	if payment > 0:
 		_message.text = "Lemonade sold!   +%d %s" % [payment, "coin" if payment == 1 else "coins"]
@@ -88,50 +128,66 @@ func _show_delivery_hint() -> void:
 
 func set_action(action: String) -> void:
 	if action != _action:
+		_interact.visible = not action.is_empty()
 		_action = action
-		_interact.text = action if OS.has_feature("mobile") else "[E]  " + action
+		_interact.text = action if OS.has_feature("mobile") or action.ends_with(" FULL") or action == "RESTOCK" else "[E]  " + action
 
 
 func show_table_counts(table: PreparationTable, carrying: bool) -> void:
-	var loaded := table.juicer.loaded
-	var juice := table.juicer.jar_units
+	var active := table.juicer
 	var cups := table.cups
-	var counts := Vector4i(table.whole_count, table.half_count, table.squeezed_count, juice)
+	var counts := Vector4i(table.pending_units, int(active.detached), int(active.busy()) + 2 * int(cups.on_pad), active.jar_units)
 	var stock := Vector4i(cups.empty_count, cups.filled_count, int(cups.cup_ready), int(cups.pouring))
-	if (_table_info.visible and counts == _last_counts and stock == _last_stock
-			and loaded == _last_loaded and carrying == _last_carrying):
+	var storage := Vector3i(table.stored_count, table.holding_capacity, cups.finished_capacity)
+	var board := Vector2i(table.whole_count, table.half_count)
+	if (_table_info.visible and board == _last_board and _last_table == table and _jar_capacity == active.capacity_units and _storage == storage and counts == _last_counts
+			and stock == _last_stock and carrying == _last_carrying):
 		return
+	_last_table = table
+	_jar_capacity = active.capacity_units
+	_storage = storage
 	_table_info.show()
 	_last_counts = counts
 	_last_stock = stock
-	_last_loaded = loaded
+	_last_board = board
 	_last_carrying = carrying
-	_totals.text = "Whole  %d     Unsqueezed  %d     Squeezed  %d" % [
-		table.whole_count, table.half_count, table.squeezed_count
-	]
-	_jar.text = "Jar  %d %s     Empty stack  %d     Filled  %d" % [
-		juice, "unit" if juice == 1 else "units", cups.empty_count, cups.filled_count
-	]
+	_totals.text = "%s    Tray %d/%d" % [table.get_node("Sign").text, table.stored_count, table.holding_capacity]
+	if table.cut_target:
+		_totals.text = "Tray %d/%d   Board %d/1   Halves %d/%d" % [table.stored_count, table.holding_capacity, table.whole_count, table.half_count, table.half_capacity]
+	_jar.text = "Juice %s/%d glasses   Empty %d   Ready %d/%d" % [
+		String.num(float(active.jar_units) / table.units_per_cup, 2), roundi(float(active.capacity_units) / table.units_per_cup),
+		cups.empty_count, cups.filled_count, cups.finished_capacity]
 	if cups.pouring:
-		_hint.text = "Pouring lemonade."
-	elif cups.cup_ready and juice >= table.units_per_cup:
-		_hint.text = "Cup ready. Aim at the jar to fill"
-	elif loaded:
-		_hint.text = "Half loaded. Aim at the press to squeeze"
-	elif cups.cup_ready:
-		_hint.text = "Cup ready. Fill when the jar reaches %d" % table.units_per_cup
-	elif cups.filled_count > 0 and not _carrying_drink:
-		_hint.text = "Aim at a yellow cup to carry it to the stand"
-	elif juice >= table.units_per_cup and cups.empty_count > 0:
-		_hint.text = "Aim at the teal stack to take a cup"
-	elif table.half_count > 0:
-		_hint.text = "Aim at a cut half to load the press"
-	elif table.whole_count > 0:
-		_hint.text = "Aim at whole fruit to cut, bare table to place more" if carrying else "Aim at a whole lemon to cut it"
-	elif cups.empty_count == 0:
-		_hint.text = "Empty cup stack depleted"
+		_hint.text = "Pouring lemonade"
+	elif active.detached:
+		if cups.on_pad or active.jar_units < table.units_per_cup or cups.empty_count == 0:
+			_hint.text = "Return the jar to its table"
+		elif not cups.cup_ready:
+			_hint.text = "Take an empty glass from the stack"
+		else:
+			_hint.text = "Aim at the glass on the pad to pour"
+	elif cups.on_pad:
+		_hint.text = "Ready rack full. Take a glass from the rack."
+	elif active.busy():
+		_hint.text = "Squeezing juice"
+	elif carrying:
+		_hint.text = "Place a lemon on the board or in the tray" if table.cut_target and not table.whole_count else "Place lemons in the tray"
+	elif cups.is_full():
+		_hint.text = "Take a ready glass to the stand"
+	elif active.jar_units >= table.units_per_cup:
+		_hint.text = "Pick up the jar to pour" if cups.cup_ready else "Take an empty glass and pick up the jar"
+		if not cups.empty_count:
+			_hint.text = "Stock empty glasses from a delivery box"
+	elif table.next_yield():
+		_hint.text = "Aim at the cone to squeeze" if active.hand_model else "Aim at the lever to squeeze"
+	elif table.whole_count:
+		_hint.text = "Aim at the board to cut the lemon"
+	elif table.cut_target and table.stored_count:
+		_hint.text = "Move a lemon from the tray to the board"
+	elif cups.filled_count:
+		_hint.text = "Take a ready glass to the stand"
 	else:
-		_hint.text = "Aim at the table to place a lemon" if carrying else "Bring a lemon from the pile"
+		_hint.text = "Bring a lemon to the tray"
 
 
 func hide_table_counts() -> void:
@@ -159,6 +215,8 @@ func _notification(what: int) -> void:
 
 
 func _reset_touches() -> void:
+	if _interact_index >= 0:
+		interaction_canceled.emit()
 	_interact_index = -1
 	if is_node_ready():
 		_interact.self_modulate = Color.WHITE
@@ -169,10 +227,23 @@ func _reset_touches() -> void:
 	queue_redraw()
 
 
+func open_shop() -> void:
+	_reset_touches()
+	unlocks.show_panel(true, true)
+
+
 func _input(event: InputEvent) -> void:
+	if unlocks.handle_input(event):
+		_reset_touches()
+		get_viewport().set_input_as_handled()
+		return
+	if unlocks.is_open():
+		return
 	if event is InputEventScreenTouch:
 		if not event.pressed or event.canceled:
 			if event.index == _interact_index:
+				if event.canceled:
+					interaction_canceled.emit()
 				_interact_index = -1
 				_interact.self_modulate = Color.WHITE
 			elif event.index == _stick_index:
@@ -180,7 +251,13 @@ func _input(event: InputEvent) -> void:
 				_update_stick(_center)
 			elif event.index == _look_index:
 				_look_index = -1
-		elif _interact.get_rect().has_point(event.position):
+		elif $Aux.visible and $Aux.get_rect().has_point(event.position):
+			aux_requested.emit()
+		elif $Jump.get_rect().has_point(event.position):
+			jump_requested.emit()
+		elif $Switch.visible and $Switch.get_rect().has_point(event.position):
+			drop_requested.emit()
+		elif _interact.visible and _interact.get_rect().has_point(event.position):
 			if _interact_index == -1:
 				_interact_index = event.index
 				_interact.self_modulate = Color(0.83, 0.83, 0.83)
