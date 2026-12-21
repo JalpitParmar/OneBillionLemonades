@@ -2,16 +2,48 @@
 extends RefCounted
 ## Batch static scenery into one indexed, vertex-colored surface per region.
 
+const OAK := preload("res://assets/surfaces/oak.png")
+const STONE := preload("res://assets/surfaces/aggregate.png")
+const BARK := preload("res://assets/surfaces/bark.png")
+const LEAVES := preload("res://assets/surfaces/canopy.png")
+const SIDING := preload("res://assets/surfaces/siding.png")
+const SLATE := preload("res://assets/surfaces/slate.png")
+
+var _texture: Texture2D
+var _tile: float
+var _roughness: float
+var _metallic: float
+var _uv := PackedVector2Array()
 var _positions := PackedVector3Array()
 var _normals := PackedVector3Array()
 var _colors := PackedColorArray()
 var _indices := PackedInt32Array()
 
 
+func _init(texture: Texture2D = null, tile := 1.0, roughness := 0.74, metallic := 0.0) -> void:
+	_texture = texture
+	_tile = tile
+	_roughness = roughness
+	_metallic = metallic
+
+
+func _map(point: Vector3, normal: Vector3) -> void:
+	if not _texture:
+		return
+	var uv := Vector2(point.x, -point.y)
+	match normal.abs().max_axis_index():
+		Vector3.AXIS_X:
+			uv.x = point.z
+		Vector3.AXIS_Y:
+			uv.y = point.z
+	_uv.append(uv / _tile)
+
+
 func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:
 	var start := _positions.size()
 	var normal := (b - a).cross(c - a).normalized()
 	for point in [a, b, c]:
+		_map(point, normal)
 		_positions.append(point)
 		_normals.append(normal)
 		_colors.append(tint)
@@ -21,6 +53,7 @@ func triangle(a: Vector3, b: Vector3, c: Vector3, tint: Color) -> void:
 func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint: Color) -> void:
 	var start := _positions.size()
 	triangle(a, b, c, tint)
+	_map(d, _normals[start])
 	_positions.append(d)
 	_normals.append(_normals[start])
 	_colors.append(tint)
@@ -45,7 +78,7 @@ func _face(p: Vector3, u: Vector3, v: Vector3, tint: Color) -> void:
 
 
 func blob(center: Vector3, radii: Vector3, tint: Color, sides := 7, rings := 4) -> void:
-	# Offset adjacent rings for a faceted silhouette without a texture.
+	var first := _positions.size()
 	var lower := PackedVector3Array()
 	for row in rings + 1:
 		var latitude := PI * (float(row) / rings - 0.5)
@@ -62,6 +95,9 @@ func blob(center: Vector3, radii: Vector3, tint: Color, sides := 7, rings := 4) 
 				if row < rings:
 					triangle(lower[j], upper[i], upper[j], tint)
 		lower = upper
+	# Smooth ellipsoids without subdividing their silhouettes.
+	for i in range(first, _positions.size()):
+		_normals[i] = ((_positions[i] - center) / (radii * radii)).normalized()
 
 
 func make_mesh(two_sided := false) -> ArrayMesh:
@@ -70,13 +106,17 @@ func make_mesh(two_sided := false) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = _positions
 	arrays[Mesh.ARRAY_NORMAL] = _normals
 	arrays[Mesh.ARRAY_COLOR] = _colors
+	if _texture:
+		arrays[Mesh.ARRAY_TEX_UV] = _uv
 	arrays[Mesh.ARRAY_INDEX] = _indices
 	var geometry := ArrayMesh.new()
 	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
+	material.albedo_texture = _texture
+	material.roughness = _roughness
+	material.metallic = _metallic
 	if two_sided:
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	geometry.surface_set_material(0, material)
@@ -87,5 +127,6 @@ func build(parent: Node3D, label: String) -> void:
 	var model := MeshInstance3D.new()
 	model.name = label
 	model.mesh = make_mesh()
-	model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if label in ["HillsAndClouds", "Paving", "Pail"]:
+		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(model, false, Node.INTERNAL_MODE_BACK)

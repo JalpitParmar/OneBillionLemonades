@@ -1,20 +1,18 @@
 [gd_scene format=3 uid="uid://bx1ixort3np6h"]
 
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
-
 [ext_resource type="PackedScene" path="res://scenes/environment/lemonade_stand.tscn" id="2_stand"]
 [ext_resource type="PackedScene" path="res://scenes/environment/lemon_mountain.tscn" id="3_mountain"]
-
 [ext_resource type="PackedScene" path="res://scenes/environment/yard.tscn" id="4_yard"]
-
 [ext_resource type="PackedScene" path="res://scenes/environment/preparation_table.tscn" id="5_prep"]
+[ext_resource type="Texture2D" uid="uid://caq4o03y8egm1" path="res://assets/surfaces/lawn.png" id="lawn"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_day"]
-sky_top_color = Color(0.2, 0.52, 0.94, 1)
-sky_horizon_color = Color(0.68, 0.87, 1, 1)
+sky_top_color = Color(0.19, 0.39, 0.61, 1)
+sky_horizon_color = Color(0.82, 0.87, 0.91, 1)
 sky_curve = 0.35
-ground_bottom_color = Color(0.65, 0.84, 0.98, 1)
-ground_horizon_color = Color(0.68, 0.87, 1, 1)
+ground_bottom_color = Color(0.42, 0.42, 0.39, 1)
+ground_horizon_color = Color(0.82, 0.87, 0.91, 1)
 
 [sub_resource type="Sky" id="Sky_day"]
 sky_material = SubResource("ProceduralSkyMaterial_day")
@@ -23,16 +21,23 @@ radiance_size = 0
 [sub_resource type="Environment" id="Environment_day"]
 background_mode = 2
 sky = SubResource("Sky_day")
+ambient_light_source = 3
+ambient_light_color = Color(0.77, 0.8, 0.86, 1)
+ambient_light_sky_contribution = 0.78
+ambient_light_energy = 0.65
+tonemap_mode = 2
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.69, 0.88, 0.92, 1)
-fog_density = 0.72
+fog_light_color = Color(0.75, 0.81, 0.87, 1)
+fog_density = 0.73
 fog_sky_affect = 0.0
 fog_depth_begin = 16.0
 fog_depth_end = 52.0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grass"]
-albedo_color = Color(0.43, 0.72, 0.21, 1)
+albedo_color = Color(0.82, 0.89, 0.86, 1)
+albedo_texture = ExtResource("lawn")
+uv1_scale = Vector3(112, 56, 1)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
 material = SubResource("StandardMaterial3D_grass")
@@ -48,7 +53,13 @@ environment = SubResource("Environment_day")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=203120180]
 transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
-light_color = Color(1, 0.97, 0.9, 1)
+light_color = Color(1, 0.916, 0.795, 1)
+light_energy = 0.91
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 1.1
+directional_shadow_mode = 1
+directional_shadow_max_distance = 23.0
 
 [node name="Ground" type="MeshInstance3D" parent="." unique_id=1235504230]
 cast_shadow = 0
@@ -61,19 +72,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_ground")
 
 [node name="Player" parent="." unique_id=1456155625 node_paths=PackedStringArray("lemon_mountain", "preparation_table", "lemonade_stand") instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.83)
 lemon_mountain = NodePath("../LemonMountain")
 preparation_table = NodePath("../PreparationTable")
 lemonade_stand = NodePath("../LemonadeStand")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0.83)
 
-[node name="LemonadeStand" parent="." instance=ExtResource("2_stand")]
-position = Vector3(-4.55, 0, -6.85)
-rotation_degrees = Vector3(0, 8, 0)
+[node name="LemonadeStand" parent="." unique_id=1790823991 instance=ExtResource("2_stand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0, -1.38)
 
-[node name="LemonMountain" parent="." instance=ExtResource("3_mountain")]
-position = Vector3(5.05, 0, -8.95)
+[node name="LemonMountain" parent="." unique_id=1961863666 instance=ExtResource("3_mountain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.05, 0, -8.95)
 
-[node name="Yard" parent="." instance=ExtResource("4_yard")]
+[node name="Yard" parent="." unique_id=739255387 instance=ExtResource("4_yard")]
 
-[node name="PreparationTable" parent="." instance=ExtResource("5_prep")]
-position = Vector3(-1.27, 0, -9.48)
+[node name="PreparationTable" parent="." unique_id=133382490 instance=ExtResource("5_prep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.27, 0, -9.48)
+metadata/station = &"hand"

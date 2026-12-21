@@ -1,9 +1,21 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/surfaces/rind.png" id="rind"]
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_controller"]
 [ext_resource type="Script" path="res://ui/mobile_controls.gd" id="2_touch"]
 
 [ext_resource type="Script" path="res://scripts/player/player_progression.gd" id="3_progress"]
+
+[ext_resource type="PackedScene" path="res://scenes/player/unlock_manager.tscn" id="4_manager"]
+[ext_resource type="PackedScene" path="res://ui/unlocks.tscn" id="5_unlocks"]
+
+[ext_resource type="Script" path="res://scripts/player/lemon_bucket.gd" id="6_bucket"]
+
+[ext_resource type="Script" path="res://scripts/player/shopping_cart.gd" id="7_cart"]
+
+[sub_resource type="CylinderShape3D" id="CartBody"]
+radius = 0.47
+height = 0.94
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -19,7 +31,8 @@ grow_amount = 0.012
 [sub_resource type="StandardMaterial3D" id="Material_lemon"]
 next_pass = SubResource("Material_rind")
 albedo_color = Color(1, 0.84, 0.035, 1)
-roughness = 0.83
+albedo_texture = ExtResource("rind")
+roughness = 0.46
 
 [sub_resource type="StyleBoxFlat" id="Style_count"]
 content_margin_left = 24.0
@@ -76,9 +89,18 @@ script = ExtResource("1_controller")
 [node name="Progression" type="Node" parent="."]
 script = ExtResource("3_progress")
 
+[node name="UnlockManager" parent="." instance=ExtResource("4_manager")]
+
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_player")
+
+[node name="ShoppingCart" type="CollisionShape3D" parent="."]
+visible = false
+disabled = true
+position = Vector3(0, 0.5, -0.82)
+shape = SubResource("CartBody")
+script = ExtResource("7_cart")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 1.6, 0)
@@ -93,15 +115,22 @@ collide_with_areas = true
 
 [node name="HeldLemon" type="MeshInstance3D" parent="Camera3D"]
 visible = false
-position = Vector3(0.076, -0.129, -0.235)
+position = Vector3(0.245, -0.342, -0.73)
 rotation_degrees = Vector3(-8, -15, -62)
-scale = Vector3(0.12, 0.12, 0.12)
 material_override = SubResource("Material_lemon")
 cast_shadow = 0
 
 [node name="Leaf" type="MeshInstance3D" parent="Camera3D/HeldLemon"]
 rotation_degrees = Vector3(0, 125, 0)
 cast_shadow = 0
+
+[node name="LemonBucket" type="MultiMeshInstance3D" parent="Camera3D"]
+visible = false
+position = Vector3(0.128, -0.128, -0.32)
+rotation_degrees = Vector3(18, -20, 3)
+scale = Vector3(0.061, 0.061, 0.061)
+cast_shadow = 0
+script = ExtResource("6_bucket")
 
 [node name="HeldDrink" type="MeshInstance3D" parent="Camera3D"]
 visible = false
@@ -122,6 +151,7 @@ mouse_filter = 2
 script = ExtResource("2_touch")
 
 [node name="Counter" type="PanelContainer" parent="HUD/MobileControls"]
+visible = false
 layout_mode = 0
 offset_left = 44.0
 offset_top = 32.0
@@ -305,7 +335,7 @@ theme_override_constants/separation = 0
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.87, 0.21, 1)
 theme_override_font_sizes/font_size = 26
-text = "Whole  0     Unsqueezed  0     Squeezed  0"
+text = "Manual Juice Table    Tray 0/4"
 horizontal_alignment = 1
 
 [node name="Jar" type="Label" parent="HUD/MobileControls/TableInfo/Rows"]
@@ -318,5 +348,69 @@ horizontal_alignment = 1
 [node name="Hint" type="Label" parent="HUD/MobileControls/TableInfo/Rows"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Aim at the table to place a lemon"
+text = "Place a whole lemon in the tray"
 horizontal_alignment = 1
+
+[node name="Switch" type="Label" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 206.0
+offset_right = -44.0
+offset_bottom = 270.0
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_interact")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Jump" type="Label" parent="HUD/MobileControls"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -222.0
+offset_top = -294.0
+offset_right = -52.0
+offset_bottom = -212.0
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("Style_interact")
+text = "JUMP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Aux" type="Label" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -300.0
+offset_top = 132.0
+offset_right = -44.0
+offset_bottom = 196.0
+theme_override_colors/font_color = Color(0.025, 0.17, 0.16, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("Style_interact")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PackHint" type="Label" parent="HUD/MobileControls"]
+visible = false
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -145.0
+offset_right = 145.0
+offset_top = 160.0
+offset_bottom = 210.0
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("Style_count")
+horizontal_alignment = 1
+text = "Hold Interact to pack"
+
+[node name="Unlocks" parent="HUD/MobileControls" instance=ExtResource("5_unlocks")]
+layout_mode = 1

@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/unlock_manager.gd" id="1_manager"]
+[ext_resource type="Script" path="res://scripts/player/unlock_entry.gd" id="2_entry"]
+
+; Upgrade names, effects, capacity tiers and prices are placeholders.
+; Temporary examples for testing only. Prices and milestones are pending approval.
+[sub_resource type="Resource" id="glass_10"]
+script = ExtResource("2_entry")
+id = &"glass_10"
+title = "Small glass box"
+description = "10 empty glasses. Stock a table or juicer."
+price = 5
+supply = true
+quantity = 10
+
+[sub_resource type="Resource" id="glass_30"]
+script = ExtResource("2_entry")
+id = &"glass_30"
+title = "Medium glass box"
+description = "30 empty glasses. Stock a table or juicer."
+price = 13
+supply = true
+quantity = 30
+
+[sub_resource type="Resource" id="glass_50"]
+script = ExtResource("2_entry")
+id = &"glass_50"
+title = "Large glass box"
+description = "50 empty glasses. Stock a table or juicer."
+price = 20
+supply = true
+quantity = 50
+
+[sub_resource type="Resource" id="hand"]
+script = ExtResource("2_entry")
+id = &"hand"
+title = "Manual Juice Table"
+description = "Your starting table. Cut lemons on the board and squeeze each half on the yellow cone."
+
+[sub_resource type="Resource" id="press"]
+script = ExtResource("2_entry")
+id = &"press"
+title = "Hand Juice Table"
+description = "A steel table with its own lever, lemon tray, jar and glass rack."
+price = 15
+required_level = 2
+research_cost = 5
+research_seconds = 12
+
+[sub_resource type="Resource" id="press_holding"]
+script = ExtResource("2_entry")
+id = &"press_holding"
+machine = &"press"
+title = "Lemon tray"
+description = "Expand whole lemon storage."
+capacities = Array[int]([1, 6, 8])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="press_finished"]
+script = ExtResource("2_entry")
+id = &"press_finished"
+machine = &"press"
+title = "Ready rack"
+description = "Store more filled glasses on the ready rack."
+capacities = Array[int]([2, 4, 6, 8])
+upgrade_prices = Array[int]([10, 20, 30])
+
+[sub_resource type="Resource" id="press_jar"]
+script = ExtResource("2_entry")
+id = &"press_jar"
+machine = &"press"
+title = "Hand Juice Table jar"
+description = "Increase the juice capacity in glasses."
+capacities = Array[int]([5, 10])
+upgrade_prices = Array[int]([20])
+
+[sub_resource type="Resource" id="holding"]
+script = ExtResource("2_entry")
+id = &"holding"
+machine = &"table"
+title = "Lemon tray"
+description = "Expand whole lemon storage."
+capacities = Array[int]([4, 6, 8])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="finished"]
+script = ExtResource("2_entry")
+id = &"finished"
+machine = &"table"
+title = "Ready rack"
+description = "Store more filled glasses on the ready rack."
+capacities = Array[int]([2, 4, 6, 8])
+upgrade_prices = Array[int]([10, 20, 30])
+
+[sub_resource type="Resource" id="halves"]
+script = ExtResource("2_entry")
+id = &"halves"
+machine = &"table"
+title = "Legacy tray"
+description = "Previous tray capacity."
+capacities = Array[int]([2, 4, 6, 8])
+upgrade_prices = Array[int]([10, 20, 30])
+
+[sub_resource type="Resource" id="juice_jar"]
+script = ExtResource("2_entry")
+id = &"juice_jar"
+machine = &"hand"
+required_level = 1
+title = "Manual Juice Table jar"
+description = "Store more juice before filling glasses."
+capacities = Array[int]([5, 10])
+upgrade_prices = Array[int]([20])
+
+[sub_resource type="Resource" id="lemon_bucket"]
+script = ExtResource("2_entry")
+id = &"lemon_bucket"
+research_cost = 3
+research_seconds = 8
+title = "Lemon bucket"
+description = "Carry up to eight lemons. Delivered in a box."
+price = 5
+required_level = 2
+
+[sub_resource type="Resource" id="shopping_cart"]
+script = ExtResource("2_entry")
+id = &"shopping_cart"
+required_level = 1
+research_cost = 5
+research_seconds = 10
+title = "Shopping cart"
+description = "Push a larger load around the yard. Delivered in a box."
+price = 10
+required_sales = 3
+
+[sub_resource type="Resource" id="lemon_cutter"]
+script = ExtResource("2_entry")
+id = &"lemon_cutter"
+title = "Automatic lemon cutter"
+description = "Cut whole lemons into halves."
+price = 15
+required_level = 2
+required_sales = 4
+
+[sub_resource type="Resource" id="automatic_juicer"]
+script = ExtResource("2_entry")
+id = &"automatic_juicer"
+title = "Automatic juicer"
+description = "Feed whole lemons. Stock glasses from a box and tap to fill one."
+research_cost = 6
+research_seconds = 12
+price = 20
+required_level = 3
+
+[sub_resource type="Resource" id="juice_tank"]
+script = ExtResource("2_entry")
+id = &"juice_tank"
+title = "Juice storage tank"
+description = "Adds 8 cups. Align with a brass port on the right or back of the automatic juicer."
+research_cost = 5
+research_seconds = 10
+price = 25
+required_sales = 6
+
+[sub_resource type="Resource" id="cup_filler"]
+script = ExtResource("2_entry")
+id = &"cup_filler"
+title = "Automatic cup filler"
+description = "Fill cups from the juice supply."
+price = 30
+required_level = 3
+required_sales = 6
+
+[sub_resource type="Resource" id="conveyor"]
+script = ExtResource("2_entry")
+id = &"conveyor"
+title = "Conveyor belt"
+research_cost = 8
+research_seconds = 15
+description = "Unlock straight and corner belts for lemons and empty glasses. Align arrows."
+price = 35
+required_sales = 8
+
+[sub_resource type="Resource" id="delivery_robot"]
+script = ExtResource("2_entry")
+id = &"delivery_robot"
+title = "Delivery robot"
+description = "Bring finished drinks to the stand."
+price = 40
+required_level = 4
+required_sales = 10
+
+[sub_resource type="Resource" id="belt_slots"]
+script = ExtResource("2_entry")
+id = &"belt_slots"
+machine = &"conveyor"
+title = "Belt capacity"
+description = "Whole lemons carried at once."
+capacities = Array[int]([1, 2, 3])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="tank_size"]
+script = ExtResource("2_entry")
+id = &"tank_size"
+machine = &"automatic_juicer"
+title = "Integrated tank"
+description = "Storage in full glasses."
+capacities = Array[int]([12, 16, 20])
+upgrade_prices = Array[int]([15, 25])
+
+[sub_resource type="Resource" id="motor"]
+script = ExtResource("2_entry")
+id = &"motor"
+machine = &"automatic_juicer"
+title = "Juicer speed"
+description = "Whole lemons processed per minute."
+capacities = Array[int]([12, 20, 30])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="collector"]
+script = ExtResource("2_entry")
+id = &"collector"
+title = "Lemon collector"
+description = "Place at the pile, arrow facing out. Connect a belt and tap to run."
+required_sales = 10
+research_cost = 8
+research_seconds = 15
+price = 35
+
+[sub_resource type="Resource" id="collector_rate"]
+script = ExtResource("2_entry")
+id = &"collector_rate"
+machine = &"collector"
+title = "Pickup speed"
+description = "Whole lemons collected per minute."
+capacities = Array[int]([10, 15, 20])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="collector_store"]
+script = ExtResource("2_entry")
+id = &"collector_store"
+machine = &"collector"
+title = "Collector storage"
+description = "Whole lemons held before delivery."
+capacities = Array[int]([3, 5, 8])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="extra_size"]
+script = ExtResource("2_entry")
+id = &"extra_size"
+machine = &"juice_tank"
+title = "Tank capacity"
+description = "Storage in this attach-on tank."
+capacities = Array[int]([8, 10, 12])
+upgrade_prices = Array[int]([10, 20])
+
+[sub_resource type="Resource" id="left_bend"]
+script = ExtResource("2_entry")
+id = &"left_bend"
+title = "Left corner"
+description = "Turn 90 degrees left. Uses conveyor research."
+price = 35
+
+[sub_resource type="Resource" id="right_bend"]
+script = ExtResource("2_entry")
+id = &"right_bend"
+title = "Right corner"
+description = "Turn 90 degrees right. Uses conveyor research."
+price = 35
+
+[sub_resource type="Resource" id="hopper"]
+script = ExtResource("2_entry")
+id = &"hopper"
+title = "Automatic Hopper Juicer"
+description = "Feed lemons by hand or belt. Stock glasses by hand. Tap the outlet to fill the Ready Rack."
+required_sales = 12
+research_cost = 10
+research_seconds = 18
+price = 45
+
+[sub_resource type="Resource" id="hopper_rate"]
+script = ExtResource("2_entry")
+id = &"hopper_rate"
+title = "Press speed"
+description = "Whole lemons per minute."
+machine = &"hopper"
+capacities = Array[int]([15, 24, 30])
+upgrade_prices = Array[int]([15, 25])
+
+[sub_resource type="Resource" id="hopper_limit"]
+script = ExtResource("2_entry")
+id = &"hopper_limit"
+title = "Hopper capacity"
+description = "Lemons held, including the active lemon."
+machine = &"hopper"
+capacities = Array[int]([3, 5, 8])
+upgrade_prices = Array[int]([15, 25])
+
+[sub_resource type="Resource" id="hopper_tank"]
+script = ExtResource("2_entry")
+id = &"hopper_tank"
+title = "Built-in tank"
+description = "Glasses in the built-in reservoir."
+machine = &"hopper"
+capacities = Array[int]([16, 20, 24])
+upgrade_prices = Array[int]([15, 25])
+
+[node name="UnlockManager" type="Node"]
+script = ExtResource("1_manager")
+entries = Array[ExtResource("2_entry")]([SubResource("glass_10"), SubResource("glass_30"), SubResource("glass_50"), SubResource("hand"), SubResource("press"), SubResource("lemon_bucket"), SubResource("shopping_cart"), SubResource("holding"), SubResource("finished"), SubResource("halves"), SubResource("juice_jar"), SubResource("press_holding"), SubResource("press_finished"), SubResource("press_jar"), SubResource("conveyor"), SubResource("automatic_juicer"), SubResource("belt_slots"), SubResource("tank_size"), SubResource("motor"), SubResource("juice_tank"), SubResource("collector"), SubResource("collector_rate"), SubResource("collector_store"), SubResource("extra_size"), SubResource("left_bend"), SubResource("right_bend"), SubResource("hopper"), SubResource("hopper_rate"), SubResource("hopper_limit"), SubResource("hopper_tank")])

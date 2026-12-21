@@ -7,10 +7,10 @@ signal departed
 enum Visit { IDLE, APPROACHING, AT_COUNTER, LEAVING }
 
 const Geometry := preload("res://scripts/environment/scenery_mesh.gd")
-const STREET := Vector3(-3.76, 0.02, 4.5)
+const STREET := Vector3(-4.7, 0.02, 3.31)
 const COUNTER := Vector3(0, 0.02, 1.24)
-const CORNER := Vector3(-3.44, 0.02, 1.85)
-const EXIT := Vector3(-2.89, 0.02, -2.35)
+const CORNER := Vector3(2.32, 0.02, 3.31)
+const EXIT := Vector3(5.4, 0.02, 3.31)
 const CREAM := Color("#fff6d8")
 const NAVY := Color("#223554")
 const SKIN := Color("#e59762")

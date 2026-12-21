@@ -2,17 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/environment/cup_station.gd" id="1_cups"]
 
-[sub_resource type="CylinderShape3D" id="StackTarget"]
+[sub_resource type="BoxShape3D" id="StackTarget"]
 resource_local_to_scene = true
-radius = 0.155
-height = 0.505
+size = Vector3(0.23, 0.505, 0.23)
 
 [sub_resource type="CylinderShape3D" id="JarTarget"]
-radius = 0.194
+radius = 0.122
 height = 0.355
 
 [sub_resource type="BoxShape3D" id="DrinkTray"]
-size = Vector3(0.55, 0.29, 0.65)
+size = Vector3(0.55, 0.19, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="JuiceColor"]
 albedo_color = Color(1, 0.74, 0.02, 1)
@@ -37,7 +36,7 @@ position = Vector3(-0.6, 1.3325, -0.42)
 shape = SubResource("StackTarget")
 
 [node name="JarTarget" type="Area3D" parent="."]
-position = Vector3(0.665, 1.15, -0.42)
+position = Vector3(1.08, 1.15, -0.557)
 collision_mask = 0
 monitoring = false
 monitorable = false
@@ -49,7 +48,7 @@ shape = SubResource("JarTarget")
 cast_shadow = 0
 
 [node name="DrinkTarget" type="Area3D" parent="."]
-position = Vector3(1.165, 1.145, 0.13)
+position = Vector3(1.165, 1.095, 0.01)
 collision_mask = 0
 monitoring = false
 monitorable = false
@@ -67,6 +66,6 @@ cast_shadow = 0
 
 [node name="Stream" type="MeshInstance3D" parent="."]
 visible = false
-position = Vector3(1.08, 1.31, -0.42)
+position = Vector3(1.08, 1.31, -0.557)
 mesh = SubResource("Stream")
 cast_shadow = 0

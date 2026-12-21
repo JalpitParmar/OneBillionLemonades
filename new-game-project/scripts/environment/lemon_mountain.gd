@@ -8,13 +8,32 @@ const PROFILE := [
 	Vector2(0.126, 0.265), Vector2(0.052, 0.302), Vector2(0, 0.366)
 ]
 const SIDES := 9
-const LAYERS := 11
+const FRUIT_SCALE := 0.44
+const SURFACE_FRUIT := 1030
+const Geometry := preload("res://scripts/environment/scenery_mesh.gd")
 
+@export_range(1,1000000000) var starting_supply := 1000000000
+@onready var remaining := starting_supply
 var fruit_mesh: ArrayMesh
 var leaf_mesh: ArrayMesh
 
 @onready var collection_target: Area3D = $CollectionTarget
 @onready var base_radius: float = ($PileCollision.shape as CylinderShape3D).radius
+
+
+func take(requested: int) -> int:
+	var amount := clampi(requested,0,remaining)
+	remaining -= amount
+	return amount
+
+
+# Share the same irregular profile between the fruit and the cheap shadow mesh.
+func _slope(fraction: float, angle: float) -> Vector3:
+	var ridge := sin(angle * 3.0 + fraction * 4.0) * 0.105 + cos(angle * 5.0 - fraction * 3.0) * 0.065
+	var height := 3.72 * (1.0 - pow(fraction, 1.34))
+	var radius := fraction * (2.77 + ridge)
+	var drift := Vector3(-0.27, 0, 0.11) * (1.0 - fraction)
+	return drift + Vector3(cos(angle) * radius, height, sin(angle) * radius)
 
 
 func _ready() -> void:
@@ -24,38 +43,47 @@ func _ready() -> void:
 	var shades: Array[Color] = []
 	var leaves: Array[Transform3D] = []
 
-	# Stagger rows and offset the upper layers to break up the grid.
-	for level in LAYERS:
-		var radius := 2.78 - level * 0.277
-		var offset := Vector2(0.15 * sin(level), 0.16 * cos(level * 1.5))
-		for row in range(-7, 8):
-			for column in range(-6, 7):
-				var point := Vector2(column * 0.515 + (row & 1) * 0.2575, row * 0.45) + offset
-				var distance := point.length()
-				if distance > radius + rng.randf_range(-0.16, 0.16) and (row != 0 or column != 0):
-					continue
-				# Skip the buried core, retaining two rows beneath the visible shell.
-				if distance < radius - 1.1:
-					continue
-				var scale_factor := rng.randf_range(0.91, 1.1)
-				var height := 0.218 if level == 0 else 0.22 + level * 0.364 + rng.randf_range(-0.065, 0.065)
-				var position_3d := Vector3(point.x + rng.randf_range(-0.062, 0.062), height, point.y + rng.randf_range(-0.062, 0.062))
-				var tilt := 0.23 if level == 0 else 0.78
-				var angles := Vector3(PI / 2 + rng.randf_range(-tilt, tilt), rng.randf_range(0, TAU), 0)
-				var orientation := Basis.from_euler(angles).scaled(Vector3.ONE * scale_factor)
-				var pose := Transform3D(orientation, position_3d)
-				fruit.append(pose)
-				var shade := Color(1, rng.randf_range(0.73, 0.91), rng.randf_range(0.01, 0.065))
-				if distance < radius - 0.43:
-					shade = shade.darkened(0.27)
-				shades.append(shade)
-				if rng.randf() < 0.29 and distance >= radius - 0.42:
-					leaves.append(pose.rotated_local(Vector3.UP, rng.randf_range(0, TAU)))
+	# Scatter over the visible slope only. A jittered golden-angle spiral
+	# gives even coverage without horizontal courses or a grid of fruit.
+	for i in SURFACE_FRUIT:
+		var fraction: float = pow(float(i) / SURFACE_FRUIT, 0.45)
+		var angle := i * 2.39996323
+		var outward := Vector3(cos(angle), 0, sin(angle))
+		var center := _slope(fraction, angle)
+		center += outward * rng.randf_range(0.006, 0.096)
+		center += outward.cross(Vector3.UP) * rng.randf_range(-0.058, 0.058)
+		center.y += rng.randf_range(0.014, 0.126)
+		var tilt := rng.randf_range(-1.23, 1.23)
+		var axes := Basis(Vector3.UP, rng.randf_range(0, TAU)) * Basis(Vector3.RIGHT, PI / 2 + tilt)
+		center.y = maxf(center.y, 0.106 + 0.054 * absf(sin(tilt)))
+		var pose := Transform3D(axes.scaled(Vector3.ONE * FRUIT_SCALE), center)
+		fruit.append(pose)
+		shades.append(Color(1, rng.randf_range(0.68, 0.89), rng.randf_range(0.045, 0.105)))
+		if rng.randf() < 0.065:
+			leaves.append(pose.rotated_local(Vector3.UP, rng.randf_range(0, TAU)))
 
 	fruit_mesh = _lemon_mesh()
 	leaf_mesh = _leaf_mesh()
 	_instance_mesh(fruit_mesh, fruit, shades)
 	_instance_mesh(leaf_mesh, leaves, [])
+	# An ochre core fills small gaps and casts one shadow for the entire pile.
+	var proxy := MeshInstance3D.new()
+	var shell := Geometry.new()
+	for row in 10:
+		var inner := row / 10.0
+		var outer := (row + 1) / 10.0
+		for i in 32:
+			var a := TAU * i / 32
+			var b := TAU * (i + 1) / 32
+			if row == 0:
+				shell.triangle(_slope(0, a), _slope(outer, b), _slope(outer, a), Color.WHITE)
+			else:
+				shell.quad(_slope(inner, a), _slope(inner, b), _slope(outer, b), _slope(outer, a), Color.WHITE)
+	proxy.mesh = shell.make_mesh()
+	var core := StandardMaterial3D.new()
+	core.albedo_color = Color("#a67310")
+	proxy.material_override = core
+	add_child(proxy, false, Node.INTERNAL_MODE_BACK)
 
 
 func _instance_mesh(geometry: Mesh, poses: Array[Transform3D], colors: Array[Color]) -> void:
@@ -96,7 +124,8 @@ func _lemon_mesh() -> ArrayMesh:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
-	material.roughness = 0.83
+	material.roughness = 0.56
+	material.albedo_texture = preload("res://assets/surfaces/rind.png")
 	surface.set_material(material)
 	surface.index()
 	return surface.commit()
@@ -110,7 +139,8 @@ func _point(ring: int, side: int) -> Vector3:
 
 func _add_vertex(surface: SurfaceTool, vertex: Vector3, normal: Vector3) -> void:
 	var rounded := (vertex * Vector3(1, 0.5, 1)).normalized()
-	surface.set_normal(rounded.lerp(normal, 0.32).normalized())
+	surface.set_normal(rounded.lerp(normal, 0.09).normalized())
+	surface.set_uv(Vector2(vertex.x + vertex.z * 0.42, vertex.y + vertex.z * 0.29))
 	surface.add_vertex(vertex)
 
 
@@ -126,7 +156,7 @@ func _leaf_mesh() -> ArrayMesh:
 		for point in [stem, edge, ridge, ridge, edge, tip]:
 			surface.add_vertex(point)
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#65ad26")
+	material.albedo_color = Color("#538037")
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	surface.set_material(material)
 	return surface.commit()

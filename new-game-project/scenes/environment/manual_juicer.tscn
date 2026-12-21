@@ -10,15 +10,16 @@ size = Vector3(0.65, 0.16, 0.22)
 
 [sub_resource type="StandardMaterial3D" id="Glass"]
 transparency = 1
-shading_mode = 0
-albedo_color = Color(0.52, 0.9, 1, 0.2)
+roughness = 0.09
+metallic_specular = 0.85
+albedo_color = Color(0.78, 0.91, 0.92, 0.24)
 
 [sub_resource type="CylinderMesh" id="Shell"]
 material = SubResource("Glass")
 top_radius = 0.173
 bottom_radius = 0.173
 height = 0.282
-radial_segments = 16
+radial_segments = 24
 rings = 0
 cap_top = false
 cap_bottom = false
@@ -32,7 +33,7 @@ material = SubResource("LemonYellow")
 top_radius = 0.165
 bottom_radius = 0.165
 height = 1.0
-radial_segments = 16
+radial_segments = 24
 rings = 0
 
 [node name="ManualJuicer" type="Area3D"]
