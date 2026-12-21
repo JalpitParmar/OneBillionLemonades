@@ -2,7 +2,7 @@
 
 [Game design](GDD.md) · [System connections](GAME_SYSTEMS.md)
 
-**Status** — Planning. Gameplay development is paused. This is a proposed sequence for the confirmed design. Each phase can be split into small, separately approved changes. Listing a phase here does not authorize its implementation.
+**Status** — Phase 24 implemented and checked on Windows. Android hardware verification remains open. The numbered milestones below are the original design sequence. The implementation record at the end tracks the later development phases.
 
 The first milestone is a customer paying for a cup the player made by hand. The next is a player buying equipment that improves production. The long-term milestone is an automated business whose sales can reach 1,000,000,000.
 
@@ -61,7 +61,7 @@ The first milestone is a customer paying for a cup the player made by hand. The 
 ## Phase 6 · Introduce powered juicing and storage
 
 - **Dependencies** — Phases 3 and 5. Confirm each machine's accepted input, outputs, placement, rates, storage limits and rules for a blocked outlet.
-- **Scope** — Introduce the small top-fed automatic juicer with jar outlet, then the larger machine with internal storage, then juice tanks. Connect them to the shop and research progression.
+- **Scope** — The small automatic juicer and the Automatic Hopper Juicer share integrated storage and attachment logic. Each has two optional tank ports.
 - **Tests** — Supply supported and unsupported inputs. Remove or fill an output container, interrupt processing, resume after a blockage and compare stored quantities at each step.
 - **Complete when** — Each machine performs its approved conversion and releases juice only to a valid destination. The player can still finish, stock and sell cups manually.
 
@@ -93,6 +93,54 @@ The first milestone is a customer paying for a cup the player made by hand. The 
 - **Tests** — Play from initial collection through a paid sale and an upgrade. Exercise mature production with customers and robots, background and resume the app, verify approved persistence behavior and check the goal boundary with accelerated test data.
 - **Complete when** — The approved progression can be followed without the optional games. Totals reconcile at scale, the goal is displayed correctly, and recorded device results meet the agreed responsiveness, stability and visual requirements.
 
-## Next decision
+## Phase 24 · Automatic Hopper Juicer
 
-Before approving more gameplay, settle the preparation table's position and the gesture for moving a lemon from the hand to the table. These choices affect the yard layout, interaction targeting and the first change to the carried count.
+- [x] Add a separately researched, purchased and placed hopper with timed processing, whole-fruit input, three upgrade categories and shared tank accounting.
+- [x] Run the collector through a straight belt and both turns into the hopper. Verify manual glass stocking, manual filling, full-rack protection, carry to counter, customer payment, sales XP and the billion-sale display.
+- [x] Test version 8 migration, mid-cycle loading, full storage, attachment upgrades, rack contents, paid sales and both juicers in one game.
+- [x] Inspect the unbranded machine with the Mobile renderer on Windows. The model follows the written description. No reference image was present in the attachment.
+- [ ] Verify phone readability, touch targets and sustained performance on Android hardware. Review the prototype economy and throughput.
+
+## Phase 23 · Empty glass supply and corner conveyors
+
+- [x] Add a researchable supplier using purchased 10-, 30- and 50-glass boxes. Test partial loading, manual dispensing, automatic delivery and supplier upgrades.
+- [x] Add left and right quarter-turn pieces under conveyor research. Reuse the existing placement, queue and per-unit capacity upgrades.
+- [x] Exercise a straight–left–right–straight line with simulated touch controls. Verify three capacity levels, saved cargo mid-turn, blocked output, manual pouring and single-glass replenishment.
+- [x] Save and reload the supplier and its line. Pack and reattach a loaded corner. Inspect the running layout with the Mobile renderer on Windows.
+- [ ] Check Android device performance and touch readability. Review prototype prices and dispensing rates.
+
+## Phase 22 · Automatic collection and independent tank upgrades
+
+- [x] Share finite pile stock between the player and collector. Add separate paid research, boxed purchase, pile-side placement, touch controls, pickup animation and storage and speed upgrades.
+- [x] Feed conveyors of all three capacities. Test blocked and disconnected outputs, empty supply, packing and reconnection, and a manual pour followed by automatic refill.
+- [x] Allow each physical tank to hold 8, 10 or 12 glasses. Test upgrading with juice present, mixing tank levels, loading a full machine and dispensing one glass.
+- [x] Save remaining supply, collector inventory, pickup progress, activation and individual equipment tiers in version 7. Rebuild connections from saved placement and tank port links.
+- [x] Run the Godot checks and inspect the line on Windows using the Mobile renderer.
+- [ ] Check performance and touch readability on Android hardware. Review prototype economy, pickup speed and starting supply before release.
+
+## Phase 21 · Attach-on juice tanks
+
+- [x] Add research and repeat purchases for physical tanks. Reuse boxed delivery, rotation and the placement preview for the right and rear ports.
+- [x] Expand usable storage and show levels on the juicer, tanks and garage upgrade screen. Preserve the shared total through manual fills and capacity upgrades.
+- [x] Test two attachments, invalid placement, full storage, production resumption, safe packing by touch, reattachment, invalid links and version 5 migration.
+- [x] Inspect the two-tank model using the Mobile renderer on Windows and run the earlier Godot regression checks.
+- [ ] Verify performance, readability and touch controls on Android hardware.
+
+## Phase 20 · Conveyor upgrades and save recovery
+
+- [x] List previously owned belts even if the player has yet to research new purchases. Show the current and next levels, capacity, price and purchase feedback.
+- [x] Preserve per-belt tiers and queues. Verify three simultaneous lemons, blocked transfers and refilling after unloading.
+- [x] Correct small rotation errors in older saves. Check temporary recovery data, retain backup protection and verify committed saves.
+- [x] Exercise Play, Save Game and Continue with Godot button input, including a failed write, missing data, corruption and recovery. Verify a loaded Level 3 belt and its tank connection across separate Windows processes.
+- [ ] Verify storage behavior and controls on Android hardware.
+
+## Phase 19 · Small automatic juicer and conveyor capacity
+
+- [x] Separate paid research from purchases for both machines. Reuse deliveries, rotation, placement, packing and upgrades.
+- [x] Process whole fruit into an integrated tank. Support motor and tank upgrades, manual glass stocking and manual dispensing.
+- [x] Upgrade individual belts from one to three spaced lemons. Connect straight belts to trays and the juicer. Support either placement order for the juicer and belt.
+- [x] Restore in-flight work, blocked queues, tank contents and per-unit upgrades. Preserve Phase 18 belt ownership and cargo while requiring research for further purchases.
+- [x] Exercise the Phase 19 flow with simulated touch in Godot and run the earlier regression scripts. Inspect the line using the Mobile renderer on Windows.
+- [ ] Verify touch targets, sustained performance and suspend/resume on Android hardware. No device or configured emulator was available.
+
+The project currently defaults to Compatibility rendering. The Mobile rendering check used a command-line override. Automatic glass filling, automatic sales through belts, separate tanks, larger machines and robots are outside Phase 19.
